@@ -715,7 +715,7 @@ function DocRow({
   );
 }
 
-function SourceRow({
+export function SourceRow({
   source,
   childDocs,
   expanded,
@@ -764,7 +764,12 @@ function SourceRow({
       <td className="kb-num">{formatNumber(chunkTotal, locale)}</td>
       <td className="kb-num">{formatNumber(tokenTotal, locale)}</td>
       <td>
-        <IngestStatus status={source.status} t={t} />
+        <div className="kb-source-status">
+          <IngestStatus status={source.status} t={t} />
+          {source.status === "failed" && source.last_error ? (
+            <p className="kb-source-error" role="status">{source.last_error}</p>
+          ) : null}
+        </div>
       </td>
       <td className="kb-actions-cell">
         <div className="kb-actions">

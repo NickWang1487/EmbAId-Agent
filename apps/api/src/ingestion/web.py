@@ -73,6 +73,15 @@ class FetchError(RuntimeError):
     pass
 
 
+class CrawlFailure(FetchError):
+    """A crawl failure with a safe, user-facing explanation."""
+
+
+class RobotsDeniedError(CrawlFailure):
+    def __init__(self) -> None:
+        super().__init__("Crawling is disallowed by the website's robots.txt policy.")
+
+
 @dataclass(slots=True)
 class FetchedPage:
     url: str
@@ -118,6 +127,12 @@ class HttpPageFetcher:
                             return None
                         current = urljoin(current, location)
                         continue
+                    if response.status_code == 403:
+                        raise CrawlFailure("The website returned 403 Forbidden.")
+                    if response.status_code == 429:
+                        raise CrawlFailure(
+                            "The website rate limited this crawl (HTTP 429). Try again later."
+                        )
                     if response.status_code >= 400:
                         return None
                     body = bytearray()
@@ -127,9 +142,14 @@ class HttpPageFetcher:
                             return None
                     return bytes(body).decode(response.encoding or "utf-8", errors="replace")
         except UnsafeUrlError:
-            return None
-        except Exception:
-            return None
+            raise CrawlFailure("The website address could not be safely reached.") from None
+        except CrawlFailure:
+            raise
+        except Exception as exc:
+            # Do not persist raw exception text: it can include request details.
+            raise CrawlFailure(
+                "The website could not be reached due to a connection or timeout error."
+            ) from exc
         return None
 
     async def aclose(self) -> None:
@@ -332,6 +352,8 @@ async def crawl_site(
     while queue and len(pages) < max_pages:
         url = queue.pop(0)
         if not robots.allows(url):
+            if url == start:
+                raise RobotsDeniedError()
             continue
 
         if pages and polite_delay > 0:
@@ -339,7 +361,13 @@ async def crawl_site(
 
         try:
             page = await fetch_page(url, fetcher=active, allow_render=allow_render)
+        except CrawlFailure:
+            raise
         except FetchError:
+            if url == start:
+                raise CrawlFailure(
+                    "The website could not be fetched. Check the URL and try again."
+                ) from None
             continue
 
         pages.append(page)
