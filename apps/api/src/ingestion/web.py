@@ -13,6 +13,14 @@ from ..security.outbound import (
     pinned_client,
 )
 from ..security.proxy import PinningProxy
+from .crawl_errors import (
+    GENERIC_FETCH_FAILURE_MESSAGE,
+    CrawlFailure,
+    FetchError,
+    RobotsDeniedError,
+    classify_fetch_exception,
+    classify_http_status,
+)
 
 USER_AGENT = "EmbAId-Agent-Ingest/0.1 (+https://github.com/ShiYu0318/EmbAId-Agent)"
 DEFAULT_MAX_PAGES = 25
@@ -69,19 +77,6 @@ _SKIP_SUFFIXES = (
 )
 
 
-class FetchError(RuntimeError):
-    pass
-
-
-class CrawlFailure(FetchError):
-    """A crawl failure with a safe, user-facing explanation."""
-
-
-class RobotsDeniedError(CrawlFailure):
-    def __init__(self) -> None:
-        super().__init__("Crawling is disallowed by the website's robots.txt policy.")
-
-
 @dataclass(slots=True)
 class FetchedPage:
     url: str
@@ -127,29 +122,21 @@ class HttpPageFetcher:
                             return None
                         current = urljoin(current, location)
                         continue
-                    if response.status_code == 403:
-                        raise CrawlFailure("The website returned 403 Forbidden.")
-                    if response.status_code == 429:
-                        raise CrawlFailure(
-                            "The website rate limited this crawl (HTTP 429). Try again later."
-                        )
-                    if response.status_code >= 400:
-                        return None
+                    failure = classify_http_status(response.status_code)
+                    if failure is not None:
+                        raise failure
                     body = bytearray()
                     async for chunk in response.aiter_bytes():
                         body.extend(chunk)
                         if len(body) > limit:
                             return None
                     return bytes(body).decode(response.encoding or "utf-8", errors="replace")
-        except UnsafeUrlError:
-            raise CrawlFailure("The website address could not be safely reached.") from None
         except CrawlFailure:
             raise
+        except UnsafeUrlError as exc:
+            raise classify_fetch_exception(exc) from None
         except Exception as exc:
-            # Do not persist raw exception text: it can include request details.
-            raise CrawlFailure(
-                "The website could not be reached due to a connection or timeout error."
-            ) from exc
+            raise classify_fetch_exception(exc) from exc
         return None
 
     async def aclose(self) -> None:
@@ -318,7 +305,10 @@ async def load_robots(
     fetcher: PageFetcher,
     user_agent: str = USER_AGENT,
 ) -> RobotsPolicy:
-    body = await fetcher.fetch(f"{origin}/robots.txt")
+    try:
+        body = await fetcher.fetch(f"{origin}/robots.txt")
+    except FetchError:
+        return RobotsPolicy(parser=None, user_agent=user_agent)
     if not body:
         return RobotsPolicy(parser=None, user_agent=user_agent)
 
@@ -362,12 +352,12 @@ async def crawl_site(
         try:
             page = await fetch_page(url, fetcher=active, allow_render=allow_render)
         except CrawlFailure:
-            raise
+            if url == start:
+                raise
+            continue
         except FetchError:
             if url == start:
-                raise CrawlFailure(
-                    "The website could not be fetched. Check the URL and try again."
-                ) from None
+                raise CrawlFailure(GENERIC_FETCH_FAILURE_MESSAGE) from None
             continue
 
         pages.append(page)

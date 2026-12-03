@@ -6,7 +6,7 @@ from httpx import AsyncClient
 
 from src.config import get_settings
 from src.ingestion import web
-from src.ingestion.web import HttpPageFetcher, expand_sitemap
+from src.ingestion.web import CrawlFailure, HttpPageFetcher, expand_sitemap
 from src.security import outbound
 from src.security.outbound import UnsafeUrlError, assert_public_url, check_url
 
@@ -111,7 +111,8 @@ async def test_fetcher_refuses_redirect_to_internal_address(public_dns: None) ->
     fetcher = HttpPageFetcher()
     fetcher._client = client
 
-    assert await fetcher.fetch("https://example.com/") is None
+    with pytest.raises(CrawlFailure, match="safely reached"):
+        await fetcher.fetch("https://example.com/")
     assert client.requested == ["https://example.com/"]
 
 
@@ -145,7 +146,8 @@ async def test_fetcher_never_requests_internal_start_url() -> None:
     fetcher = HttpPageFetcher()
     fetcher._client = client
 
-    assert await fetcher.fetch("http://127.0.0.1:6379/") is None
+    with pytest.raises(CrawlFailure, match="safely reached"):
+        await fetcher.fetch("http://127.0.0.1:6379/")
     assert client.requested == []
 
 
