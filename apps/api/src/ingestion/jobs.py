@@ -26,6 +26,7 @@ from . import runtime
 from .chunking import chunk_text
 from .connectors import build_connector
 from .contextual import contextualize, embedding_inputs
+from .crawl_errors import format_source_error
 from .loaders import load_document
 from .web import crawl_site, expand_sitemap, fetch_page
 
@@ -221,7 +222,7 @@ async def ingest_source(ctx: dict[str, Any], source_id: str) -> dict[str, Any]:
             document_ids = await _expand_source(ctx, session, source, project)
         except Exception as exc:
             source.status = "failed"
-            source.last_error = _truncate(f"{type(exc).__name__}: {exc}")
+            source.last_error = _truncate(format_source_error(exc))
             source.last_run_at = utcnow()
             return {"status": "failed", "source_id": source_id, "error": str(exc)}
 

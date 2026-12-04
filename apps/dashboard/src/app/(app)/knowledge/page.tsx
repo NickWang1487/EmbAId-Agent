@@ -38,6 +38,7 @@ import type { DocumentSummary, Source, Tag } from "@/lib/api/types";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { errorMessage, useAsyncData, usePoll } from "@/lib/hooks";
 import { useI18n, type Locale, type TranslateFn } from "@/lib/i18n";
+import { SourceStatus } from "./source-status";
 
 const UPLOAD_ACCEPT =
   ".pdf,.md,.markdown,.txt,.html,.htm,application/pdf,text/markdown,text/plain,text/html";
@@ -764,7 +765,9 @@ function SourceRow({
       <td className="kb-num">{formatNumber(chunkTotal, locale)}</td>
       <td className="kb-num">{formatNumber(tokenTotal, locale)}</td>
       <td>
-        <IngestStatus status={source.status} t={t} />
+        <SourceStatus status={source.status} lastError={source.last_error} locale={locale}>
+          <IngestStatus status={source.status} t={t} />
+        </SourceStatus>
       </td>
       <td className="kb-actions-cell">
         <div className="kb-actions">
