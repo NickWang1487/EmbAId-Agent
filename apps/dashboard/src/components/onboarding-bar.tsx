@@ -28,9 +28,9 @@ export function OnboardingBar({ projectId }: { projectId: string }) {
   const steps: LaunchStep[] = [
     { title: t("onboarding.stepKnowledge"), cta: t("onboarding.ctaKnowledge"), href: "/knowledge", done: data.hasDocuments },
     { title: t("onboarding.stepIndexed"), cta: t("onboarding.ctaIndexed"), href: "/knowledge", done: data.indexed },
-    { title: t("onboarding.stepTest"), cta: t("onboarding.ctaTest"), href: "/playground", done: data.tested },
     { title: t("onboarding.stepCustomize"), cta: t("onboarding.ctaCustomize"), href: "/widget", done: data.customized },
     { title: t("onboarding.stepEmbed"), cta: t("onboarding.ctaEmbed"), href: "/embed", done: data.hasKey && data.hasOrigins },
+    { title: t("onboarding.stepTest"), cta: t("onboarding.ctaTest"), href: "/embed", done: data.tested },
     { title: t("onboarding.stepLive"), cta: t("onboarding.ctaLive"), href: "/embed#verify", done: data.live },
   ];
   const doneCount = steps.filter((s) => s.done).length;

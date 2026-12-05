@@ -2,19 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-// Where a stored key came from. The playground holds whatever key the user pasted
-// to test with (often a secret one); the embed scope holds the publishable key the
-// user deployed, which is what unlocks the dashboard's floating bot.
-export type KeyScope = "playground" | "embed";
+export type KeyScope = "embed";
 
 function storageKey(projectId: string, scope: KeyScope): string {
-  // The playground slot predates scoping — keep its name so existing keys survive.
-  return scope === "playground" ? `embaid.key.${projectId}` : `embaid.${scope}.${projectId}`;
+  return `embaid.${scope}.${projectId}`;
 }
 
 export function useProjectKey(
   projectId: string | null,
-  scope: KeyScope = "playground",
+  scope: KeyScope = "embed",
 ): {
   key: string | null;
   setKey: (value: string) => void;

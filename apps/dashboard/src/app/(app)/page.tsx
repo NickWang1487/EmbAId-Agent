@@ -133,8 +133,8 @@ function OverviewAnalytics({ projectId, t, locale }: { projectId: string; t: Tra
             <Link href="/knowledge">
               <Button>{t("overview.goToKnowledge")}</Button>
             </Link>
-            <Link href="/playground">
-              <Button>{t("overview.goToPlayground")}</Button>
+            <Link href="/embed">
+              <Button>{t("overview.goToEmbed")}</Button>
             </Link>
             <Link href="/analytics">
               <Button>{t("overview.goToAnalytics")}</Button>

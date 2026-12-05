@@ -50,7 +50,6 @@ const NAV: { sectionKey: string; items: NavItem[] }[] = [
     items: [
       { href: "/", labelKey: "nav.overview", icon: <IconChart size={17} /> },
       { href: "/knowledge", labelKey: "nav.knowledge", icon: <IconBook size={17} /> },
-      { href: "/playground", labelKey: "nav.playground", icon: <IconChat size={17} /> },
     ],
   },
   {
