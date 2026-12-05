@@ -804,15 +804,15 @@ the same steps and ticks each one off from real project state.
    website and let the crawler follow its links within the hosts you allow. Each document shows
    its status and flips from processing to ready when indexing finishes. Open one to check the
    extracted text and chunks, and disable anything that should not be public.
-3. **Test the answers.** Ask questions in **Playground** and unfold the reasoning steps to see what
-   was retrieved, how confident the agent was, and which sources it cited. **Retrieval trace**
-   shows the full detail for any answer.
-4. **Shape the agent.** In **Widget studio**, set the name, avatar, greeting, persona, accent
+3. **Shape the agent.** In **Widget studio**, set the name, avatar, greeting, persona, accent
    colour, and starter questions. The preview on the right is the real widget, so what you see is
    what visitors get. Tap a starter question there to see a sample answer.
-5. **Deploy.** On **Embed**, create a publishable key and list the websites allowed to use it.
-   You get the snippet to paste, and the floating test bot in the dashboard unlocks so you can try
-   the deployed agent without leaving the console.
+4. **Deploy.** On **Embed**, create a publishable key and list the websites allowed to use it.
+   You get the snippet to paste, and the floating test bot in the bottom-right corner unlocks so
+   you can try the deployed agent without leaving the console.
+5. **Test the answers.** Open the bottom-right floating bot to ask questions and unfold the
+   reasoning steps to see what was retrieved, how confident the agent was, and which sources it
+   cited. **Retrieval trace** shows the full detail for any answer.
 6. **Put it on your site.** Paste the snippet before `</body>`. The embed page watches for the
    first conversation from a real website and turns green when it arrives; chats from the
    dashboard are tagged separately, so they never count as a live install.
